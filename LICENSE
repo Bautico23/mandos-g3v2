@@ -1,0 +1,7 @@
+mandos-g3v2 — configurador para mandos Machenike G3 V2.
+
+Este proyecto deriva del protocolo de x20ctl / Voltgeist
+(https://github.com/AmjadAAYD/x20ctl), licenciado GPL-3.0-or-later,
+y se distribuye bajo la misma licencia: GNU General Public License,
+versión 3 o (a tu elección) cualquier versión posterior.
+Texto completo: https://www.gnu.org/licenses/gpl-3.0.html

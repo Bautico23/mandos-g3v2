@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mandos G3 V2</title>
+<meta name="claude:search" content="Configurador web para mandos Machenike G3 V2 por Bluetooth desde Chrome en el teléfono. Se conecta al mando, guarda un respaldo y cambia luz, vibración, palancas, gatillos, turbo y botones, como la app Keylinker. Pestañas grandes pensadas para el celular, con la luz del mando dibujada arriba.">
+<meta name="theme-color" content="#1d2329">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12161b);--ink:light-dark(#15191e,#eef1f4);--soft:light-dark(#5b6570,#a3adb8);--panel:light-dark(#f2f4f6,#1b2128);--line:light-dark(#d9dee3,#2c343d);--band:#1d2329;--red:#e5352b;--ok:light-dark(#137a3a,#4fd283);--warn:light-dark(#9a5b00,#f3b34c);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:18px 16px 20px}
+.wrap{max-width:720px;margin:0 auto}
+h1{font-size:34px;line-height:1.05;margin:0 0 4px;font-weight:700}
+header p{margin:0;color:#c9d1d9;font-size:15px}
+.pad{display:block;width:100%;max-width:420px;margin:14px auto 10px;height:auto}
+.pad .body{fill:#2c343d;stroke:#4a5560;stroke-width:3}
+.pad .btn{fill:#3a444f}
+.pad .lbl{fill:#c9d1d9;font:600 13px Rubik,system-ui,sans-serif;text-anchor:middle}
+#luzbar{transition:fill .3s}
+button,select,input{font:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 16px;cursor:pointer}
+button.main{background:var(--red);border-color:var(--red);color:#fff;font-weight:500}
+header button.main{width:100%;font-size:18px;min-height:52px}
+header .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+header .row button{flex:1 1 140px;background:#2c343d;border-color:#4a5560;color:#fff}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #6cb4ff;outline-offset:2px}
+#estado{margin-top:10px;font-size:15px;color:#fff;min-height:1.5em}
+#aviso{margin:12px 0 0;padding:12px 14px;border-radius:10px;background:#3a2a10;color:#ffe2b0;font-size:15px}
+#aviso:empty{display:none}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:6px;padding:8px 16px;max-width:720px;margin:0 auto}
+nav button{flex:none;border-radius:999px;min-height:40px;padding:6px 14px;font-size:15px}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{padding:16px 16px 40px}
+section[hidden]{display:none}
+h2{font-size:24px;margin:4px 0 2px;line-height:1.15}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;border:1px solid currentColor;margin-left:6px;vertical-align:middle;font-weight:500}
+.tag.ok{color:var(--ok)}.tag.no{color:var(--warn)}
+.nota{color:var(--soft);font-size:15px;margin:4px 0 14px}
+.card{background:var(--panel);border-radius:14px;padding:14px;margin:12px 0}
+.card h3{margin:0 0 8px;font-size:17px}
+label.f{display:block;margin:12px 0 4px;font-size:15px}
+label.f b{float:right;font-weight:500}
+input[type=range]{width:100%;height:32px;accent-color:var(--red)}
+input[type=color]{width:100%;height:52px;border:1px solid var(--line);border-radius:10px;background:none;padding:2px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px}
+.chk input{width:22px;height:22px;accent-color:var(--red)}
+select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px;font-size:16px}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sw button{width:44px;height:44px;padding:0;border-radius:50%;border:2px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 12px}
+.acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.acc button{flex:1 1 160px}
+.res{margin-top:10px;font-size:15px;min-height:1.4em}
+.res.ok{color:var(--ok)}.res.bad{color:var(--bad)}
+.rows{display:grid;gap:8px}
+.rows .r{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:center;gap:10px}
+.rows .r span{font-weight:500}
+.lista{list-style:none;padding:0;margin:0}
+.lista li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.lista li span{flex:1 1 180px}
+.lista li button{min-height:40px}
+.vacio{color:var(--soft);font-size:15px}
+details{margin-top:24px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--soft)}
+pre{overflow-x:auto;background:var(--panel);padding:10px;border-radius:10px;font-size:12px;max-height:50vh;margin:8px 0}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:6px}
+.info div{background:#2c343d;border-radius:10px;padding:8px 10px;font-size:13px;color:#c9d1d9}
+.info b{display:block;font-size:17px;color:#fff;font-weight:500}
+.info:empty{display:none}
+footer{color:var(--soft);font-size:13px;padding:0 16px 30px}
+@media(prefers-reduced-motion:reduce){#luzbar{transition:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Mandos G3 V2</h1>
+  <p>Cambiá la luz, la vibración y los botones de tu mando desde Chrome, sin Keylinker.</p>
+  <svg class="pad" viewBox="0 0 420 210" role="img" aria-label="Dibujo del mando con su luz">
+   <path class="body" d="M70 40 Q110 22 160 30 L260 30 Q310 22 350 40 Q395 60 408 140 Q414 190 378 196 Q352 200 330 168 L300 132 L120 132 L90 168 Q68 200 42 196 Q6 190 12 140 Q25 60 70 40Z"/>
+   <rect id="luzbar" x="150" y="38" width="120" height="10" rx="5" fill="#e5352b"/>
+   <circle class="btn" cx="120" cy="80" r="24"/><circle class="btn" cx="260" cy="118" r="22"/>
+   <path class="btn" d="M150 96h14v-14h14v14h14v14h-14v14h-14v-14h-14z" transform="translate(-60 -6)"/>
+   <circle class="btn" cx="320" cy="66" r="11"/><circle class="btn" cx="342" cy="88" r="11"/><circle class="btn" cx="298" cy="88" r="11"/><circle class="btn" cx="320" cy="110" r="11"/>
+   <text class="lbl" x="320" y="71">Y</text><text class="lbl" x="342" y="93">B</text><text class="lbl" x="298" y="93">X</text><text class="lbl" x="320" y="115">A</text>
+   <text class="lbl" x="210" y="80" id="padnombre">sin conectar</text>
+  </svg>
+  <button class="main" id="conectar">Conectar el mando</button>
+  <div class="row" id="filaconex" hidden>
+   <button id="todos">¿No aparece? Mostrar todos los equipos</button>
+   <button id="desconectar" hidden>Desconectar</button>
+  </div>
+  <div id="estado" role="status" aria-live="polite"></div>
+  <div class="info" id="info"></div>
+  <div id="aviso"></div>
+ </div>
+</header>
+
+<nav aria-label="Ajustes"><div class="scroll" role="tablist" id="tabs"></div></nav>
+
+<main class="wrap">
+ <section id="inicio">
+  <h2>Antes de empezar</h2>
+  <ol>
+   <li>Cerrá Keylinker en el teléfono.</li>
+   <li>Prendé el mando en el modo que usás con Keylinker (el que en nRF Connect aparecía como «G3V2 APP»).</li>
+   <li>Tocá «Conectar el mando» y elegilo en la lista. Si Chrome pide permiso de «Dispositivos cercanos», aceptalo.</li>
+  </ol>
+  <p class="nota">Antes del primer cambio, la página guarda un respaldo de todos los ajustes del mando en este teléfono. Después de cada cambio vuelve a leer el mando para confirmar que quedó. Nunca toca el firmware.</p>
+ </section>
+ <div id="paneles"></div>
+ <details>
+  <summary>Registro técnico</summary>
+  <button id="copiarlog">Copiar registro</button>
+  <pre id="log"></pre>
+ </details>
+</main>
+<footer class="wrap">Proyecto libre (GPL-3.0), basado en x20ctl. La luz está probada en un G3 V2 real; lo demás usa el mismo armado pero todavía no se probó en un mando real.</footer>
+
+<script id="g3core">
+/* Núcleo del protocolo KeyLinker para el G3 V2: el mismo que g3v2/protocol.py y g3v2/settings.py.
+   Este bloque no usa la página: se prueba aparte con Node (web/test_core.mjs). */
+var G3 = (function () {
+  'use strict';
+  const SEND_DATA_KEY = [51, 99, 157, 121, 242, 219, 162, 26, 170, 33, 139, 232, 116, 211, 88];
+  const SERIAL_KEY = [161, 82, 213, 163, 245, 137, 246, 143, 240, 157, 72, 147, 234, 52, 49, 186, 195, 77, 198, 235,
+    73, 96, 216, 163, 218, 42, 83, 141, 244, 97, 24, 191, 174, 215, 111, 81, 228, 160, 217, 146];
+  // Solo estos dos servicios se piden al navegador. El de firmware (OTA 2de516f0-…) y el 0000ff12 no
+  // figuran en ningún lado, así que Chrome no deja que esta página los toque.
+  const UUID = {
+    config: 'd7f010e0-660d-46e9-96c3-19c4148bdab5', configWrite: 'd7f010e1-660d-46e9-96c3-19c4148bdab5',
+    configNotify: 'd7f010e2-660d-46e9-96c3-19c4148bdab5',
+    krly: '0000ff00-0000-1000-8000-00805f9b34fb', krlyWrite: '0000ff01-0000-1000-8000-00805f9b34fb',
+    krlyNotify: '0000ff02-0000-1000-8000-00805f9b34fb'
+  };
+  const OP = { VERSION: 0x91, MENU: 0xB0, STICK: 0xB1, TRIGGER: 0xB2, MOTOR: 0xB3, TURBO: 0xB4, CHANGE_KEY: 0xB6,
+    LIGHTING: 0xB7, RESPONSE: 0x19 };
+  // Lista cerrada: solo estas lecturas y escrituras salen. Lo demás se rechaza, y los de firmware siempre.
+  const READS = new Set([0x91, 0xB0, 0xB1, 0xB2, 0xB3, 0xB4, 0xB6, 0xB7]);
+  const WRITES = new Set([0x31, 0x32, 0x33, 0x34, 0x36, 0x37]);
+  const BLOCKED = new Set([0x16, 0x1D, 0x1E]);
+
+  class ProtoError extends Error {}
+  const hex2 = (b) => (b & 255).toString(16).padStart(2, '0');
+  const toHex = (a) => Array.from(a, hex2).join('');
+  const fromHex = (s) => { const t = String(s).replace(/[^0-9a-f]/gi, ''); const o = []; for (let i = 0; i + 1 < t.length; i += 2) o.push(parseInt(t.slice(i, i + 2), 16)); return o; };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+
+  const CRC = new Uint8Array(256);
+  for (let v = 0; v < 256; v++) { let c = v; for (let k = 0; k < 8; k++) c = c & 1 ? (c >> 1) ^ 0xEB : c >> 1; CRC[v] = c; }
+  const crc8 = (d) => { let c = 0; for (const b of d) c = CRC[c ^ b]; return c; };
+
+  function checkLen(p) {
+    if (p.length < 5) throw new ProtoError('paquete muy corto (' + p.length + ' bytes)');
+    if (p.length > 20) throw new ProtoError('paquete muy largo (' + p.length + ' bytes)');
+  }
+  function scramble(p) {
+    checkLen(p);
+    const n = p.length, o = new Array(n), b2 = p[2], b3 = p[3], s = (b2 + b3) & 255;
+    o[0] = p[0] ^ ((s - 154) & 255);
+    o[1] = p[1] ^ ((s + 155) & 255);
+    o[2] = ((b2 - 173) & 255) ^ b3;
+    o[3] = ((b3 + 191) & 255) ^ 219;
+    for (let i = 4; i < n - 1; i++) o[i] = p[i] ^ ((s - SEND_DATA_KEY[i - 4]) & 255);
+    o[n - 1] = p[n - 1];
+    const off = (o[3] & 2) * 10;
+    for (let i = 0; i < n; i++) o[i] ^= SERIAL_KEY[off + i];
+    return o;
+  }
+  function unscramble(raw) {
+    const p = Array.from(raw); checkLen(p);
+    const n = p.length, off = (p[3] ^ SERIAL_KEY[3]) & 2 ? 20 : 0;
+    const o = p.map((b, i) => b ^ SERIAL_KEY[off + i]);
+    const b3 = ((o[3] ^ 219) - 191) & 255; o[3] = b3;
+    const b2 = ((o[2] ^ b3) + 173) & 255; o[2] = b2;
+    const s = (b2 + b3) & 255;
+    o[1] ^= (s + 155) & 255;
+    o[0] ^= (s - 154) & 255;
+    for (let i = 4; i < n - 1; i++) o[i] ^= (s - SEND_DATA_KEY[i - 4]) & 255;
+    return o;
+  }
+  function checkSafe(op) {
+    if (BLOCKED.has(op)) throw new ProtoError('opcode 0x' + hex2(op) + ' bloqueado (firmware/bootloader)');
+    if (!READS.has(op) && !WRITES.has(op)) throw new ProtoError('opcode 0x' + hex2(op) + ' no permitido');
+  }
+  function build(op, payload, serial, nonce, lengthField) {
+    checkSafe(op);
+    const p = Array.from(payload);
+    const len = lengthField == null ? (p.length ? p.length + 5 : 5) : lengthField;
+    const body = [op, len & 255, serial & 255, nonce & 255].concat(p);
+    body.push(crc8(body));
+    return scramble(body);
+  }
+  function parse(raw) {
+    const d = unscramble(raw);
+    return { opcode: d[0], length: d[1], serial: d[2], nonce: d[3], payload: d.slice(4, -1),
+      crc: d[d.length - 1], crcOk: crc8(d.slice(0, -1)) === d[d.length - 1] };
+  }
+  class SerialCounter { constructor() { this.n = 0; } next() { this.n++; const low = this.n % 128; return this.n % 2 === 0 ? low + 128 : low; } }
+  class WriteCounters { constructor() { this.host = 0; this.save = 0; } next() { this.host = this.host === 0 ? 7 : this.host - 1; this.save++; return [this.host, this.save]; } }
+
+  function buildHostWrite(op, datos, counters, nonce, singlePage) {
+    if (!WRITES.has(op)) throw new ProtoError('0x' + hex2(op) + ' no es una escritura de ajustes');
+    datos = Array.from(datos);
+    if (singlePage && datos.length > 15) throw new ProtoError('estos datos van en un solo paquete de hasta 15 bytes');
+    const out = [], pages = Math.max(1, Math.ceil(datos.length / 15));
+    for (let pg = 0; pg < pages; pg++) {
+      let chunk = datos.slice(pg * 15, (pg + 1) * 15); if (!chunk.length) chunk = [0];
+      const [h, s] = counters.next();
+      const len = ((h % 8) << 5) | (chunk.length + 5);
+      const serial = ((s % 2) << 7) | ((pg & 15) << 3) | (s % 8);
+      out.push(build(op, chunk, serial, nonce, len));
+    }
+    return out;
+  }
+
+  const responseData = (p) => (p.length ? p.slice(1, 1 + p[0]) : []);
+  function parseVersion(p) {
+    if (p.length < 6) throw new ProtoError('respuesta de versión incompleta');
+    const info = { vid: hex2(p[0]).toUpperCase() + hex2(p[1]).toUpperCase(), pid: hex2(p[2]).toUpperCase() + hex2(p[3]).toUpperCase(),
+      firmware: p[4].toString(16) + '.' + hex2(p[5]) };
+    if (p.length === 7) {
+      const f = p[6]; info.generacion = f >> 5; info.sensor = (f >> 4) & 1; info.modelo = f & 15;
+      info.protocolo = info.generacion === 2 ? 'Host (nuevo, como x20ctl)' : 'antiguo (generación ' + info.generacion + ')';
+    } else info.protocolo = 'antiguo (sin byte de banderas)';
+    return info;
+  }
+  const bits = (v, names) => names.filter((n, i) => n && v & (1 << i));
+  function parseMenu(p) {
+    if (p.length < 11) throw new ProtoError('respuesta de menú incompleta');
+    return {
+      palancas: bits(p[1], ['izquierda', 'derecha']), gatillos: bits(p[2], ['izquierdo', 'derecho']),
+      motores: bits(p[3], ['izquierdo', 'derecho', 'superior derecho', 'inferior derecho']),
+      turbo: p[4] > 0, macros: bits(p[5], ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'ML', 'MR']),
+      reasignar_botones: p[6] > 0, iluminacion_zonas: bits(p[7], ['1', '2', '3', '4']),
+      ecualizador: p[8] > 0, macros_formato_nuevo: !!(p[8] & 2),
+      nfc: { byte: hex2(p[9]).toUpperCase(), pro: !!(p[9] & 0x40), ranuras: bits(p[9], ['1', '2', '3', '4']) },
+      sensor_movimiento: p[10] > 0
+    };
+  }
+
+  // Nombres de botones (ButtonUtil de Keylinker)
+  const KEY_NAMES = { 1: 'A', 2: 'B', 3: 'X', 4: 'Y', 5: 'LB', 6: 'RB', 7: 'LT', 8: 'RT', 9: 'Select', 10: 'Start', 11: 'L3', 12: 'R3',
+    13: 'Abajo', 14: 'Arriba', 15: 'Derecha', 16: 'Izquierda', 17: 'Home', 18: 'L3D', 19: 'R3D', 20: 'L4', 21: 'R4', 22: 'L5', 23: 'R5',
+    24: 'ML', 25: 'MR', 26: 'MC', 27: 'M' };
+  for (let i = 0; i < 12; i++) KEY_NAMES[0x1C + i] = 'F' + (i + 1);
+  Array.from('1234567890qwertyuiopasdfghjklzxcvbnm').forEach((c, i) => { KEY_NAMES[0x28 + i] = 'Tecla ' + c.toUpperCase(); });
+  Object.assign(KEY_NAMES, { 0x4C: 'Esc', 0x4D: 'Tab', 0x4E: 'Bloq Mayús', 0x4F: 'Shift izq.', 0x50: 'Ctrl izq.', 0x51: 'Alt izq.',
+    0x52: 'Espacio', 0x53: 'Alt der.', 0x54: 'Ctrl der.', 0x55: 'Shift der.', 0x56: 'Enter', 0x57: 'Flecha arriba',
+    0x58: 'Flecha abajo', 0x59: 'Flecha izq.', 0x5A: 'Flecha der.', 0x5B: 'Enter (der.)' });
+  const keyName = (c) => KEY_NAMES[c] || ('0x' + hex2(c).toUpperCase());
+
+  function joinPages(pages) {
+    if (!pages.length || !pages[0].length) throw new ProtoError('sin datos');
+    return [pages[0][0], pages[0].slice(1).concat(...pages.slice(1).map((p) => Array.from(p)))];
+  }
+  function expandCodes(data) {
+    const out = [];
+    for (const b of data) {
+      if (b & 0x80 && out.length) { const n = b & 0x7F; for (let k = 0; k < n - 1; k++) out.push(out[out.length - 1] + 1); }
+      else out.push(b);
+    }
+    return out;
+  }
+  function parseTurboSupport(pages) {
+    let [total, data] = joinPages(pages); data = data.slice(0, total);
+    if (!data.length) return [[], []];
+    const cant = data[0], manual = [], auto = [];
+    let i = 1;
+    const add = (list, b) => { if (b > 128 && list.length) { const last = list[list.length - 1]; for (let c = last + 1; c < last + b - 128; c++) list.push(c); } else list.push(b); };
+    while (i < data.length && manual.length < cant) { add(manual, data[i]); i++; }
+    i++; // Keylinker salta el byte con la cantidad de automáticos
+    for (; i < data.length; i++) add(auto, data[i]);
+    return [manual, auto];
+  }
+
+  // ---- Ajustes: cada uno se lee y se escribe con el mismo formato ----
+  const STICK_SCALE = 100, TRIGGER_SCALE = 200;
+  function parseAxes(p, escala) {
+    if (p.length < 15) throw new ProtoError('respuesta de palancas/gatillos incompleta');
+    const raw = p.slice(0, 15);
+    const side = (o) => ({ zona_muerta: raw[o], rango_max: escala - raw[o + 1], curva: raw.slice(o + 2, o + 6), flags: raw[o + 6] });
+    return { escala, raw, izquierda: side(1), derecha: side(8) };
+  }
+  function encodeAxes(a) {
+    const o = a.raw.slice(); o[0] = 14;
+    [[1, a.izquierda], [8, a.derecha]].forEach(([i, s]) => {
+      if (!(s.zona_muerta >= 0 && s.zona_muerta < s.rango_max && s.rango_max <= a.escala))
+        throw new ProtoError('rango inválido: zona muerta ' + s.zona_muerta + ', máximo ' + s.rango_max);
+      o[i] = s.zona_muerta; o[i + 1] = a.escala - s.rango_max;
+      for (let k = 0; k < 4; k++) o[i + 2 + k] = s.curva[k];
+      o[i + 6] = s.flags & 255;
+    });
+    return o;
+  }
+  const motorPct = (b) => Math.ceil(b * 100 / 256);
+  function motorByte(pct) { if (!(pct >= 0 && pct <= 100)) throw new ProtoError('la vibración va de 0 a 100 %'); return Math.min(255, Math.floor(pct * 256 / 100)); }
+  function parseMotors(p) { if (p.length < 9) throw new ProtoError('respuesta de vibración incompleta'); return { raw: p.slice(0, 9) }; }
+  function motorsWith(m, izq, der) { const o = m.raw.slice(); o[0] = 8; if (izq != null) o[1] = motorByte(izq); if (der != null) o[2] = motorByte(der); return { raw: o }; }
+  function parseTurbo(p) { if (p.length < 14) throw new ProtoError('respuesta de turbo incompleta'); return { raw: p.slice(0, 14) }; }
+  const turboBits = (t, s) => t.raw[s] | (t.raw[s + 1] << 8) | (t.raw[s + 2] << 16);
+  function turboWith(t, manual, auto, velocidad) {
+    const o = t.raw.slice();
+    [[4, manual], [7, auto]].forEach(([s, v]) => { if (v != null) { o[s] = v & 255; o[s + 1] = (v >> 8) & 255; o[s + 2] = (v >> 16) & 255; } });
+    if (velocidad != null) { if (!(velocidad >= 1 && velocidad <= 255)) throw new ProtoError('velocidad de turbo fuera de rango'); o[1] = velocidad; }
+    o[12] = o[10]; o[13] = o[11];
+    return { raw: o };
+  }
+  function parseRemap(supportPages, currentPages) {
+    const [total, data] = joinPages(supportPages);
+    if (!data.length) throw new ProtoError('lista de botones vacía');
+    const origen = expandCodes(data.slice(1, total));
+    let actual;
+    if (currentPages.length === 1 && currentPages[0].length === 1 && currentPages[0][0] === 0) actual = origen.slice();
+    else {
+      let [t, cur] = joinPages(currentPages); cur = cur.slice(0, t);
+      actual = origen.map((o, i) => (i < cur.length ? (cur[i] || o) : o));
+    }
+    return { origen, actual };
+  }
+  function encodeRemap(r) {
+    if (r.actual.length !== r.origen.length) throw new ProtoError('la asignación no coincide con la lista de botones');
+    if (r.actual.every((a, i) => a === r.origen[i])) return [0];
+    if (r.origen.length > 255) throw new ProtoError('demasiados botones');
+    return [r.origen.length].concat(r.actual.map((a, i) => (a !== r.origen[i] ? a : 0)));
+  }
+  function parseLighting(pages, zonasMenu) {
+    const [total, data] = joinPages(pages), zonas = [];
+    for (let z = 0; z < Math.min(Math.floor(total / 6), zonasMenu); z++) {
+      const b = data.slice(z * 6, z * 6 + 6);
+      if (b.length === 6) zonas.push({ r: b[0], g: b[1], b: b[2], d4: b[3], d5: b[4], brillo: b[5] });
+    }
+    return { zonas };
+  }
+  const encodeLighting = (l) => [l.zonas.length * 6].concat(...l.zonas.map((z) => [z.r, z.g, z.b, z.d4, z.d5, z.brillo]));
+  const zoneColor = (z) => '#' + [z.r, z.g, z.b].map(hex2).join('').toUpperCase();
+
+  const KINDS = ['palancas', 'gatillos', 'vibracion', 'turbo', 'botones', 'iluminacion'];
+  const VERIFIED = new Set(['iluminacion']);
+  const WRITE_OP = { palancas: 0x31, gatillos: 0x32, vibracion: 0x33, turbo: 0x34, botones: 0x36, iluminacion: 0x37 };
+  const SINGLE = new Set(['palancas', 'gatillos', 'vibracion', 'turbo']);
+  function encode(kind, obj) {
+    if (kind === 'palancas' || kind === 'gatillos') return encodeAxes(obj);
+    if (kind === 'botones') return encodeRemap(obj);
+    if (kind === 'iluminacion') return encodeLighting(obj);
+    return obj.raw.slice();
+  }
+
+  class Pad {
+    constructor(link, opts) {
+      opts = opts || {};
+      this.link = link; this.serial = new SerialCounter(); this.counters = new WriteCounters();
+      this.nonce = opts.nonce || (() => Math.floor(Math.random() * 256));
+      this.onBackup = opts.onBackup || null; this.log = opts.log || (() => {});
+      this.backup = null; this.version = null; this.menu = null; this.menuRaw = null; this._turboLists = null;
+      this._lock = Promise.resolve();
+    }
+    // Una operación a la vez: el mando contesta en orden.
+    run(fn) { const p = this._lock.then(fn, fn); this._lock = p.catch(() => {}); return p; }
+    async open() {
+      if (this.link.open) await this.link.open();
+      // Igual que Keylinker y que la prueba con nRF Connect: primero la versión, después el menú.
+      this.version = parseVersion(responseData(await this.query(OP.VERSION, [])));
+      this.menuRaw = await this.query(OP.MENU, [0, 1]);
+      this.menu = parseMenu(this.menuRaw);
+      return this;
+    }
+    async query(op, payload) {
+      if (!READS.has(op)) throw new ProtoError('0x' + hex2(op) + ' no es una lectura');
+      const raw = build(op, payload == null ? [0] : payload, this.serial.next(), this.nonce());
+      const r = parse(await this.link.send(raw, true));
+      if (!r.crcOk) throw new ProtoError('respuesta con CRC inválido');
+      return r.payload;
+    }
+    async queryPages(op, extra) {
+      extra = extra || [];
+      const first = await this.query(op, [0].concat(extra)), pages = [first];
+      const n = 1 + Math.floor((first.length ? first[0] : 0) / 15);
+      for (let p = 1; p < n; p++) pages.push(await this.query(op, [p].concat(extra)));
+      return pages;
+    }
+    has(kind) {
+      const m = this.menu || {};
+      const key = { palancas: 'palancas', gatillos: 'gatillos', vibracion: 'motores', turbo: 'turbo', botones: 'reasignar_botones', iluminacion: 'iluminacion_zonas' }[kind];
+      const v = key && m[key];
+      return Array.isArray(v) ? v.length > 0 : !!v;
+    }
+    need(kind) { if (!this.has(kind)) throw new ProtoError('el menú del mando no incluye «' + kind + '»'); }
+    async turboLists() { if (!this._turboLists) this._turboLists = parseTurboSupport(await this.queryPages(OP.MENU, [4])); return this._turboLists; }
+    async read(kind) {
+      switch (kind) {
+        case 'palancas': return parseAxes(await this.query(OP.STICK), STICK_SCALE);
+        case 'gatillos': return parseAxes(await this.query(OP.TRIGGER), TRIGGER_SCALE);
+        case 'vibracion': return parseMotors(await this.query(OP.MOTOR));
+        case 'turbo': return parseTurbo(await this.query(OP.TURBO));
+        case 'botones': return parseRemap(await this.queryPages(OP.MENU, [3]), await this.queryPages(OP.CHANGE_KEY));
+        case 'iluminacion': return parseLighting(await this.queryPages(OP.LIGHTING), (this.menu.iluminacion_zonas || []).length || 1);
+      }
+      throw new ProtoError('ajuste desconocido: ' + kind);
+    }
+    async describe(kind, o) {
+      if (kind === 'iluminacion') return { zonas: o.zonas.map((z) => ({ color: zoneColor(z), brillo: z.brillo, respiracion: !!(z.d5 & 0x80), velocidad: ((z.d5 & 15) << 8) | z.d4 })) };
+      if (kind === 'vibracion') return { izquierdo_pct: motorPct(o.raw[1]), derecho_pct: motorPct(o.raw[2]), raw: toHex(o.raw) };
+      if (kind === 'botones') { const d = {}; o.origen.forEach((c, i) => { d[keyName(c)] = keyName(o.actual[i]); }); return d; }
+      if (kind === 'turbo') {
+        const lista = (await this.turboLists())[0], m = turboBits(o, 4), a = turboBits(o, 7);
+        return { velocidad_x10ms: o.raw[1], manual: lista.filter((c, i) => (m >> i) & 1).map(keyName), automatico: lista.filter((c, i) => (a >> i) & 1).map(keyName), raw: toHex(o.raw) };
+      }
+      const side = (s) => ({ zona_muerta: s.zona_muerta, rango_max: s.rango_max, curva: s.curva, flags: s.flags });
+      return { izquierda: side(o.izquierda), derecha: side(o.derecha), intercambiar: !!(o.izquierda.flags & 4) };
+    }
+    async readAll() { const out = {}; for (const k of KINDS) if (this.has(k)) out[k] = await this.read(k); return out; }
+    // Mismo formato que el respaldo de la app de PC (se pueden usar los dos).
+    async makeBackup() {
+      const estado = await this.readAll();
+      const d = new Date(), z = (n) => String(n).padStart(2, '0');
+      const data = { creado: d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds()),
+        origen: 'web', version: this.version, menu: this.menu, menu_crudo: toHex(this.menuRaw), ajustes: {} };
+      for (const k of Object.keys(estado)) data.ajustes[k] = { legible: await this.describe(k, estado[k]), escribir_hex: toHex(encode(k, estado[k])) };
+      return data;
+    }
+    async _write(kind, datos) {
+      this.need(kind);
+      if (!this.backup) { this.backup = await this.makeBackup(); if (this.onBackup) await this.onBackup(this.backup); }
+      for (const raw of buildHostWrite(WRITE_OP[kind], datos, this.counters, this.nonce(), SINGLE.has(kind))) {
+        await this.link.send(raw, false);
+        await sleep(50);
+      }
+    }
+    async _verify(kind, expected) { await sleep(200); const obj = await this.read(kind); return { ok: same(encode(kind, obj), expected), obj }; }
+    async apply(kind, obj) { const datos = encode(kind, obj); await this._write(kind, datos); return this._verify(kind, datos); }
+    async restore(data, solo) {
+      if (data.menu_crudo && toHex(fromHex(data.menu_crudo).slice(0, 11)) !== toHex(this.menuRaw.slice(0, 11)))
+        throw new ProtoError('ese respaldo es de un mando con otro menú; no lo restauro');
+      const hechos = {};
+      for (const k of Object.keys(data.ajustes || {})) {
+        if (solo && !solo.has(k)) continue;
+        if (!WRITE_OP[k]) continue;
+        const datos = fromHex(data.ajustes[k].escribir_hex);
+        await this._write(k, datos);
+        hechos[k] = (await this._verify(k, datos)).ok;
+      }
+      return hechos;
+    }
+  }
+
+  // Conexión por Web Bluetooth. Escribe "con respuesta", el único modo que el G3 V2 contesta.
+  class BleLink {
+    constructor(device, log) { this.device = device; this.log = log || (() => {}); this.queue = []; this.waiters = []; this.withResp = true; this.modeKnown = false; }
+    async open() {
+      const server = await this.device.gatt.connect();
+      let svc, w, n;
+      try { svc = await server.getPrimaryService(UUID.config); w = UUID.configWrite; n = UUID.configNotify; }
+      catch (e) {
+        try { svc = await server.getPrimaryService(UUID.krly); w = UUID.krlyWrite; n = UUID.krlyNotify; }
+        catch (e2) { try { this.device.gatt.disconnect(); } catch (e3) {} throw new Error('Este equipo no tiene el servicio de configuración de Keylinker.'); }
+      }
+      this.wc = await svc.getCharacteristic(w);
+      this.nc = await svc.getCharacteristic(n);
+      const pr = this.wc.properties;
+      this.withResp = !!pr.write || !pr.writeWithoutResponse;
+      this.modeKnown = !(pr.write && pr.writeWithoutResponse);
+      this.log('escritura ' + w + ' write=' + !!pr.write + ' sinRespuesta=' + !!pr.writeWithoutResponse + '; con respuesta=' + this.withResp);
+      this.nc.addEventListener('characteristicvaluechanged', (e) => {
+        const v = e.target.value, d = Array.from(new Uint8Array(v.buffer, v.byteOffset, v.byteLength));
+        this.log('recibo: ' + toHex(d));
+        const f = this.waiters.shift(); if (f) f(d); else this.queue.push(d);
+      });
+      await this.nc.startNotifications();
+      await sleep(500);
+    }
+    _wait(ms) {
+      if (this.queue.length) return Promise.resolve(this.queue.shift());
+      return new Promise((res) => {
+        const f = (d) => { clearTimeout(t); res(d); };
+        const t = setTimeout(() => { const i = this.waiters.indexOf(f); if (i >= 0) this.waiters.splice(i, 1); res(null); }, ms);
+        this.waiters.push(f);
+      });
+    }
+    async _write(raw, withResp) {
+      const su = (this.wc.service && this.wc.service.uuid || '').toLowerCase();
+      if (su !== UUID.config && su !== UUID.krly) throw new ProtoError('característica de escritura inválida');
+      this.queue.length = 0;
+      this.log('envío (' + (withResp ? 'con' : 'sin') + ' respuesta): ' + toHex(raw));
+      const buf = new Uint8Array(raw);
+      if (withResp) await this.wc.writeValueWithResponse(buf); else await this.wc.writeValueWithoutResponse(buf);
+    }
+    async send(raw, expectReply) {
+      await this._write(raw, this.withResp);
+      if (!expectReply) return this._wait(600);
+      let reply = await this._wait(5000);
+      if (reply == null && !this.modeKnown) {
+        this.log('sin respuesta; pruebo el otro modo de escritura');
+        await this._write(raw, !this.withResp);
+        reply = await this._wait(5000);
+        if (reply != null) this.withResp = !this.withResp;
+      }
+      if (reply == null) throw new Error('El mando no respondió. Fijate que Keylinker esté cerrado y volvé a conectar.');
+      this.modeKnown = true;
+      return reply;
+    }
+    close() { try { if (this.device.gatt.connected) this.device.gatt.disconnect(); } catch (e) {} }
+  }
+  function requestOptions(all) {
+    const optionalServices = [UUID.config, UUID.krly];
+    return all ? { acceptAllDevices: true, optionalServices }
+      : { filters: [{ services: [UUID.config] }, { services: [UUID.krly] }, { namePrefix: 'G3' }], optionalServices };
+  }
+
+  return { UUID, OP, READS, WRITES, BLOCKED, ProtoError, toHex, fromHex, crc8, scramble, unscramble, build, parse,
+    SerialCounter, WriteCounters, buildHostWrite, responseData, parseVersion, parseMenu, KEY_NAMES, keyName,
+    joinPages, expandCodes, parseTurboSupport, STICK_SCALE, TRIGGER_SCALE, parseAxes, encodeAxes, motorPct, motorByte,
+    parseMotors, motorsWith, parseTurbo, turboBits, turboWith, parseRemap, encodeRemap, parseLighting, encodeLighting,
+    zoneColor, KINDS, VERIFIED, encode, Pad, BleLink, requestOptions, sleep };
+})();
+</script>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const TABS = [
+  { k: 'iluminacion', t: 'Luz' }, { k: 'vibracion', t: 'Vibración' }, { k: 'palancas', t: 'Palancas' },
+  { k: 'gatillos', t: 'Gatillos' }, { k: 'turbo', t: 'Turbo' }, { k: 'botones', t: 'Botones' }, { k: 'respaldo', t: 'Respaldo' }
+];
+const STORE = 'g3v2-respaldos';
+let pad = null, link = null, device = null, actual = null;
+const datos = {};
+
+// ---------- registro ----------
+const lineas = [];
+function log(m) { const d = new Date(); lineas.push(d.toLocaleTimeString() + '  ' + m); if (lineas.length > 400) lineas.shift(); $('#log').textContent = lineas.join('\n'); }
+$('#copiarlog').addEventListener('click', async () => { try { await navigator.clipboard.writeText(lineas.join('\n')); $('#copiarlog').textContent = 'Copiado'; } catch (e) { $('#copiarlog').textContent = 'No se pudo copiar'; } });
+function estado(m) { $('#estado').textContent = m; }
+function aviso(m) { $('#aviso').textContent = m || ''; }
+function luzDibujo(color) { $('#luzbar').setAttribute('fill', color); }
+
+// ---------- respaldos en este teléfono ----------
+function respaldos() { try { return JSON.parse(localStorage.getItem(STORE) || '[]'); } catch (e) { return []; } }
+function guardarRespaldo(data) {
+  const lista = respaldos();
+  lista.unshift({ id: Date.now(), data });
+  try { localStorage.setItem(STORE, JSON.stringify(lista.slice(0, 15))); return true; } catch (e) { log('no pude guardar el respaldo en el teléfono: ' + e.message); return false; }
+}
+function descargar(data) {
+  const nombre = 'respaldo-g3v2-' + String(data.creado || '').replace(/[^0-9]/g, '').slice(0, 14) + '.json';
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  const a = document.createElement('a'); a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+// ---------- comprobaciones al abrir ----------
+function puedeBluetooth() {
+  if (!window.isSecureContext) return 'Esta página tiene que abrirse con una dirección https para poder usar Bluetooth.';
+  if (!navigator.bluetooth) return 'Este navegador no puede usar Bluetooth. Abrí la página en Chrome en tu teléfono, no dentro de otra app.';
+  try { if (document.featurePolicy && !document.featurePolicy.allowsFeature('bluetooth')) return 'Esta página está metida dentro de otra y no tiene permiso de Bluetooth. Abrila directo en Chrome.'; } catch (e) {}
+  return '';
+}
+
+// ---------- pestañas ----------
+function armarPestanas() {
+  $('#tabs').innerHTML = TABS.map((t) => '<button role="tab" id="tab-' + t.k + '" aria-selected="false" data-k="' + t.k + '">' + esc(t.t) + '</button>').join('');
+  $('#paneles').innerHTML = TABS.map((t) => '<section id="p-' + t.k + '" hidden></section>').join('');
+  $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-k]'); if (b) abrir(b.dataset.k); });
+}
+function titulo(k, t) {
+  const tag = k === 'respaldo' ? '' : G3.VERIFIED.has(k) ? '<span class="tag ok">probado en tu mando</span>' : '<span class="tag no">sin probar</span>';
+  return '<h2>' + esc(t) + tag + '</h2>';
+}
+async function abrir(k) {
+  actual = k;
+  $('#inicio').hidden = !!pad;
+  for (const t of TABS) { $('#p-' + t.k).hidden = t.k !== k; $('#tab-' + t.k).setAttribute('aria-selected', String(t.k === k)); }
+  const sec = $('#p-' + k), nombre = TABS.find((t) => t.k === k).t;
+  if (k === 'respaldo') return pintarRespaldo(sec);
+  if (!pad) { sec.innerHTML = titulo(k, nombre) + '<p class="nota">Conectá el mando para ver este ajuste.</p>'; return; }
+  if (!pad.has(k)) { sec.innerHTML = titulo(k, nombre) + '<p class="nota">Tu mando no informa este ajuste.</p>'; return; }
+  sec.innerHTML = titulo(k, nombre) + '<p class="nota">Leyendo el mando…</p>';
+  try {
+    datos[k] = await pad.run(() => pad.read(k));
+    if (k === 'turbo') datos.turboListas = await pad.run(() => pad.turboLists());
+    pintar(k);
+  } catch (e) { sec.innerHTML = titulo(k, nombre) + '<p class="res bad">' + esc(e.message) + '</p>'; log('error leyendo ' + k + ': ' + e.message); }
+}
+function pintar(k) {
+  const sec = $('#p-' + k), nombre = TABS.find((t) => t.k === k).t;
+  const f = { iluminacion: formLuz, vibracion: formVib, palancas: formEjes, gatillos: formEjes, turbo: formTurbo, botones: formBotones }[k];
+  sec.innerHTML = titulo(k, nombre) + f(k) + '<div class="acc"><button class="main" id="aplicar-' + k + '">Aplicar al mando</button><button id="releer-' + k + '">Volver a leer</button></div><div class="res" id="res-' + k + '"></div>';
+  $('#aplicar-' + k).addEventListener('click', () => aplicar(k));
+  $('#releer-' + k).addEventListener('click', () => abrir(k));
+  enlazar(k);
+}
+function rango(id, label, min, max, val, fmt) {
+  return '<label class="f" for="' + id + '">' + esc(label) + ' <b id="' + id + '-v">' + esc(fmt(val)) + '</b></label><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" value="' + val + '" data-fmt="' + fmt.name + '">';
+}
+const FMT = { pct: (v) => v + ' %', pct255: (v) => Math.round(v * 100 / 255) + ' %', pct200: (v) => (v / 2) + ' %', ms: (v) => (v * 10) + ' ms' };
+function enlazar(k) {
+  $('#p-' + k).querySelectorAll('input[type=range]').forEach((r) => r.addEventListener('input', () => { const out = $('#' + r.id + '-v'); if (out) out.textContent = FMT[r.dataset.fmt](+r.value); }));
+  if (k === 'iluminacion') {
+    $('#color').addEventListener('input', (e) => luzDibujo(e.target.value));
+    $('#p-iluminacion .sw').addEventListener('click', (e) => { const b = e.target.closest('button[data-c]'); if (b) { $('#color').value = b.dataset.c; luzDibujo(b.dataset.c); } });
+    const zs = $('#zona'); if (zs) zs.addEventListener('change', () => { datos.zona = +zs.value; pintar('iluminacion'); });
+  }
+  if (k === 'botones') $('#reset').addEventListener('click', () => { const r = datos.botones; r.origen.forEach((c, i) => { $('#bt-' + i).value = String(c); }); });
+}
+
+// ---------- formularios ----------
+function formLuz() {
+  const l = datos.iluminacion, zi = Math.min(datos.zona || 0, l.zonas.length - 1), z = l.zonas[zi];
+  if (!z) return '<p class="nota">El mando no devolvió zonas de luz.</p>';
+  luzDibujo(G3.zoneColor(z));
+  const sel = l.zonas.length > 1 ? '<label class="f" for="zona">Zona</label><select id="zona">' + l.zonas.map((_, i) => '<option value="' + i + '"' + (i === zi ? ' selected' : '') + '>Zona ' + (i + 1) + '</option>').join('') + '</select>' : '';
+  const sw = ['#FF0000', '#FF7A00', '#FFD400', '#00FF00', '#00E5FF', '#0040FF', '#A000FF', '#FF00A8', '#FFFFFF'];
+  return '<p class="nota">Color, brillo y efecto de respiración de la luz del mando.</p><div class="card">' + sel +
+    '<label class="f" for="color">Color</label><input type="color" id="color" value="' + G3.zoneColor(z).toLowerCase() + '">' +
+    '<div class="sw">' + sw.map((c) => '<button type="button" data-c="' + c + '" style="background:' + c + '" aria-label="Color ' + c + '"></button>').join('') + '</div>' +
+    rango('brillo', 'Brillo', 0, 255, z.brillo, FMT.pct255) +
+    '<label class="chk"><input type="checkbox" id="resp"' + (z.d5 & 0x80 ? ' checked' : '') + '> Respiración (la luz sube y baja)</label></div>';
+}
+function formVib() {
+  const m = datos.vibracion;
+  return '<p class="nota">Fuerza de cada motor. 0 % la apaga.</p><div class="card">' +
+    rango('vizq', 'Motor izquierdo', 0, 100, G3.motorPct(m.raw[1]), FMT.pct) + rango('vder', 'Motor derecho', 0, 100, G3.motorPct(m.raw[2]), FMT.pct) + '</div>';
+}
+function formEjes(k) {
+  const a = datos[k], pal = k === 'palancas', f = pal ? FMT.pct : FMT.pct200, nombres = pal ? ['izquierda', 'derecha'] : ['izquierdo', 'derecho'];
+  const lado = (s, n, id) => '<div class="card"><h3>' + (pal ? 'Palanca ' : 'Gatillo ') + n + '</h3>' +
+    rango(id + '-zm', 'Zona muerta', 0, a.escala - 1, s.zona_muerta, f) + rango(id + '-max', 'Rango máximo', 1, a.escala, s.rango_max, f) +
+    (pal ? '<div class="grid"><label class="chk"><input type="checkbox" id="' + id + '-ix"' + (s.flags & 1 ? ' checked' : '') + '> Invertir eje X</label><label class="chk"><input type="checkbox" id="' + id + '-iy"' + (s.flags & 2 ? ' checked' : '') + '> Invertir eje Y</label></div>' : '') + '</div>';
+  return '<p class="nota">La zona muerta es cuánto hay que mover antes de que cuente. El rango máximo es dónde llega al 100 %. La curva queda como está.</p>' +
+    lado(a.izquierda, nombres[0], k + '-i') + lado(a.derecha, nombres[1], k + '-d') +
+    '<label class="chk"><input type="checkbox" id="' + k + '-sw"' + (a.izquierda.flags & 4 ? ' checked' : '') + '> Intercambiar ' + (pal ? 'izquierda y derecha' : 'izquierdo y derecho') + '</label>';
+}
+function formTurbo() {
+  const t = datos.turbo, [lista, listaAuto] = datos.turboListas, m = G3.turboBits(t, 4), a = G3.turboBits(t, 7);
+  if (!lista.length) return '<p class="nota">El mando no informó botones con turbo.</p>';
+  return '<p class="nota">Turbo repite el botón mientras lo mantenés. Automático lo repite solo.</p><div class="card"><div class="rows">' +
+    lista.map((c, i) => {
+      const v = (a >> i) & 1 ? 'auto' : (m >> i) & 1 ? 'manual' : 'off';
+      return '<div class="r"><span>' + esc(G3.keyName(c)) + '</span><select id="tb-' + i + '" aria-label="Turbo de ' + esc(G3.keyName(c)) + '"><option value="off"' + (v === 'off' ? ' selected' : '') + '>Apagado</option><option value="manual"' + (v === 'manual' ? ' selected' : '') + '>Turbo</option>' +
+        (listaAuto.includes(c) ? '<option value="auto"' + (v === 'auto' ? ' selected' : '') + '>Automático</option>' : '') + '</select></div>';
+    }).join('') + '</div>' + rango('tvel', 'Tiempo entre pulsaciones', 1, Math.max(50, t.raw[1]), Math.max(1, t.raw[1]), FMT.ms) + '</div>';
+}
+function formBotones() {
+  const r = datos.botones;
+  const opts = (sel) => r.origen.map((c) => '<option value="' + c + '"' + (c === sel ? ' selected' : '') + '>' + esc(G3.keyName(c)) + '</option>').join('');
+  return '<p class="nota">Elegí qué hace cada botón. Dejalo en su mismo nombre para no cambiarlo.</p><div class="card"><div class="rows">' +
+    r.origen.map((c, i) => '<div class="r"><span>' + esc(G3.keyName(c)) + '</span><select id="bt-' + i + '" aria-label="Qué hace ' + esc(G3.keyName(c)) + '">' + opts(r.actual[i]) + '</select></div>').join('') +
+    '</div><div class="acc"><button type="button" id="reset">Dejar todos como de fábrica</button></div></div>';
+}
+
+// ---------- aplicar ----------
+function leerForm(k) {
+  const v = (id) => +$('#' + id).value, c = (id) => $('#' + id).checked;
+  if (k === 'iluminacion') {
+    const l = JSON.parse(JSON.stringify(datos.iluminacion)), z = l.zonas[Math.min(datos.zona || 0, l.zonas.length - 1)];
+    const col = $('#color').value.replace('#', '');
+    z.r = parseInt(col.slice(0, 2), 16); z.g = parseInt(col.slice(2, 4), 16); z.b = parseInt(col.slice(4, 6), 16);
+    z.brillo = v('brillo'); z.d5 = c('resp') ? (z.d5 | 0x80) : (z.d5 & 0x7F);
+    return l;
+  }
+  if (k === 'vibracion') return G3.motorsWith(datos.vibracion, v('vizq'), v('vder'));
+  if (k === 'palancas' || k === 'gatillos') {
+    const a = JSON.parse(JSON.stringify(datos[k]));
+    [['i', a.izquierda], ['d', a.derecha]].forEach(([s, lado]) => {
+      lado.zona_muerta = v(k + '-' + s + '-zm'); lado.rango_max = v(k + '-' + s + '-max');
+      if (k === 'palancas') { lado.flags = c(k + '-' + s + '-ix') ? lado.flags | 1 : lado.flags & ~1; lado.flags = c(k + '-' + s + '-iy') ? lado.flags | 2 : lado.flags & ~2; }
+      lado.flags = c(k + '-sw') ? lado.flags | 4 : lado.flags & ~4;
+    });
+    if (a.izquierda.zona_muerta >= a.izquierda.rango_max || a.derecha.zona_muerta >= a.derecha.rango_max) throw new Error('La zona muerta tiene que ser menor que el rango máximo.');
+    return a;
+  }
+  if (k === 'turbo') {
+    const lista = datos.turboListas[0]; let m = 0, a = 0;
+    lista.forEach((cd, i) => { const s = $('#tb-' + i).value; if (s === 'manual') m |= 1 << i; if (s === 'auto') a |= 1 << i; });
+    return G3.turboWith(datos.turbo, m & ~a, a, v('tvel'));
+  }
+  if (k === 'botones') {
+    const r = { origen: datos.botones.origen.slice(), actual: [] };
+    r.origen.forEach((cd, i) => r.actual.push(+$('#bt-' + i).value));
+    return r;
+  }
+}
+let ocupado = false;
+function bloquear(b) { ocupado = b; document.querySelectorAll('main button, #conectar, #todos, #desconectar').forEach((x) => { x.disabled = b; }); }
+async function aplicar(k) {
+  if (ocupado) return;
+  const res = $('#res-' + k);
+  let obj;
+  try { obj = leerForm(k); } catch (e) { res.className = 'res bad'; res.textContent = e.message; return; }
+  bloquear(true); res.className = 'res'; res.textContent = pad.backup ? 'Enviando…' : 'Guardando el respaldo y enviando…';
+  try {
+    const r = await pad.run(() => pad.apply(k, obj));
+    datos[k] = r.obj; pintar(k);
+    const res2 = $('#res-' + k);
+    res2.className = 'res ' + (r.ok ? 'ok' : 'bad');
+    res2.textContent = r.ok ? 'Listo. El mando confirmó el cambio.' : 'Lo envié, pero al volver a leer el mando no quedó igual. Arriba ves lo que tiene ahora.';
+    log(k + ': ' + (r.ok ? 'confirmado' : 'no quedó igual'));
+  } catch (e) { res.className = 'res bad'; res.textContent = e.message; log('error aplicando ' + k + ': ' + e.message); }
+  bloquear(false);
+}
+
+// ---------- respaldo ----------
+function pintarRespaldo(sec) {
+  const lista = respaldos();
+  sec.innerHTML = titulo('respaldo', 'Respaldo') +
+    '<p class="nota">Antes del primer cambio de cada conexión se guarda un respaldo acá. También sirven los archivos de la app de PC.</p>' +
+    '<div class="acc"><button class="main" id="nuevo">Hacer un respaldo ahora</button><button id="archivo">Restaurar desde un archivo</button></div>' +
+    '<input type="file" id="fichero" accept=".json,application/json" hidden><div class="res" id="res-respaldo"></div>' +
+    '<div class="card"><h3>Guardados en este teléfono</h3>' + (lista.length ? '<ul class="lista">' + lista.map((r) =>
+      '<li><span>' + esc(r.data.creado || '') + (r.data.version ? ' · firmware ' + esc(r.data.version.firmware) : '') + '</span><button data-d="' + r.id + '">Descargar</button><button data-r="' + r.id + '">Restaurar</button></li>').join('') + '</ul>'
+      : '<p class="vacio">Todavía no hay respaldos.</p>') + '</div>';
+  $('#nuevo').addEventListener('click', async () => {
+    const res = $('#res-respaldo');
+    if (!pad) { res.className = 'res bad'; res.textContent = 'Primero conectá el mando.'; return; }
+    bloquear(true); res.className = 'res'; res.textContent = 'Leyendo todos los ajustes…';
+    try { const d = await pad.run(() => pad.makeBackup()); guardarRespaldo(d); pintarRespaldo(sec); $('#res-respaldo').className = 'res ok'; $('#res-respaldo').textContent = 'Respaldo guardado.'; }
+    catch (e) { res.className = 'res bad'; res.textContent = e.message; }
+    bloquear(false);
+  });
+  $('#archivo').addEventListener('click', () => $('#fichero').click());
+  $('#fichero').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try { await restaurar(JSON.parse(await f.text())); } catch (err) { $('#res-respaldo').className = 'res bad'; $('#res-respaldo').textContent = 'Ese archivo no es un respaldo válido.'; }
+  });
+  sec.querySelector('.lista') && sec.querySelector('.lista').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const r = respaldos().find((x) => String(x.id) === (b.dataset.d || b.dataset.r)); if (!r) return;
+    if (b.dataset.d) descargar(r.data);
+    else if (b.dataset.ok) restaurar(r.data);
+    else { b.dataset.ok = '1'; b.textContent = 'Tocá otra vez para restaurar'; }
+  });
+}
+async function restaurar(data) {
+  const res = $('#res-respaldo');
+  if (!pad) { res.className = 'res bad'; res.textContent = 'Primero conectá el mando.'; return; }
+  if (!data || !data.ajustes) { res.className = 'res bad'; res.textContent = 'Ese archivo no es un respaldo válido.'; return; }
+  bloquear(true); res.className = 'res'; res.textContent = 'Restaurando…';
+  try {
+    const h = await pad.run(() => pad.restore(data));
+    const mal = Object.keys(h).filter((k) => !h[k]);
+    res.className = 'res ' + (mal.length ? 'bad' : 'ok');
+    res.textContent = mal.length ? 'Restauré, pero estos no quedaron igual: ' + mal.join(', ') + '.' : 'Listo. Todos los ajustes del respaldo quedaron en el mando.';
+  } catch (e) { res.className = 'res bad'; res.textContent = e.message; }
+  bloquear(false);
+}
+
+// ---------- conexión ----------
+async function conectar(todos) {
+  const no = puedeBluetooth(); if (no) { aviso(no); return; }
+  aviso(''); bloquear(true); estado('Buscando el mando…');
+  try {
+    device = await navigator.bluetooth.requestDevice(G3.requestOptions(todos));
+    estado('Conectando con ' + (device.name || 'el mando') + '…');
+    log('elegido: ' + (device.name || '(sin nombre)') + ' ' + device.id);
+    device.addEventListener('gattserverdisconnected', desconectado);
+    link = new G3.BleLink(device, log);
+    pad = new G3.Pad(link, { log, onBackup: (d) => { guardarRespaldo(d); estado('Respaldo guardado en este teléfono antes del primer cambio.'); } });
+    await pad.run(() => pad.open());
+    const v = pad.version;
+    $('#padnombre').textContent = device.name || 'G3 V2';
+    $('#info').innerHTML = '<div><b>' + esc(device.name || 'Mando') + '</b>conectado</div><div><b>' + esc(v.firmware) + '</b>firmware</div><div><b>' + esc(v.vid + ':' + v.pid) + '</b>identificador</div>';
+    estado('Conectado.');
+    $('#conectar').hidden = true; $('#desconectar').hidden = false; $('#filaconex').hidden = false; $('#todos').hidden = true;
+    if (v.generacion !== 2) aviso('Este mando usa un protocolo distinto al del G3 V2 probado. Mejor no cambies nada y pasame el registro técnico.');
+    bloquear(false);
+    abrir('iluminacion');
+  } catch (e) {
+    bloquear(false);
+    if (e && e.name === 'NotFoundError') { estado('No elegiste ningún equipo.'); $('#filaconex').hidden = false; }
+    else { estado(''); aviso(e.message || String(e)); log('error al conectar: ' + (e.message || e)); }
+    if (link) link.close();
+    pad = null; link = null;
+  }
+}
+function desconectado() {
+  log('el mando se desconectó');
+  pad = null; link = null;
+  estado('El mando se desconectó.');
+  $('#conectar').hidden = false; $('#desconectar').hidden = true; $('#todos').hidden = false; $('#info').innerHTML = '';
+  $('#padnombre').textContent = 'sin conectar';
+  bloquear(false);
+  if (actual) abrir(actual);
+}
+$('#conectar').addEventListener('click', () => conectar(false));
+$('#todos').addEventListener('click', () => conectar(true));
+$('#desconectar').addEventListener('click', () => { if (link) link.close(); });
+
+armarPestanas();
+const no = puedeBluetooth(); if (no) aviso(no);
+}
+</script>
+</body>
+</html>
